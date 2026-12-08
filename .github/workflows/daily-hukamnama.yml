@@ -1,0 +1,42 @@
+name: Daily Hukamnama study
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Re-check through the Amritsar morning. The script is idempotent once today's file exists.
+    - cron: '*/30 0-4 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-hukamnama
+  cancel-in-progress: false
+
+jobs:
+  build-daily-study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Generate verified daily study
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
+          OPENAI_REASONING_EFFORT: high
+        run: python scripts/generate_daily.py
+      - name: Validate stored source integrity
+        run: python scripts/validate_repo.py
+      - name: Commit a new or corrected day
+        run: |
+          if git diff --quiet -- data; then
+            echo "No content change."
+            exit 0
+          fi
+          git config user.name "hukamnama-study-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git commit -m "study: update daily Hukamnama"
+          git push

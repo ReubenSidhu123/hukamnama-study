@@ -1,0 +1,13 @@
+{
+  "name": "Hukamnama · Daily Gurbani Study",
+  "short_name": "Hukamnama",
+  "description": "A quiet daily practice for serious study of the Hukamnama from Sri Harmandir Sahib.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f0e6",
+  "theme_color": "#f5f0e6",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
