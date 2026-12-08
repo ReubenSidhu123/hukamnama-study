@@ -248,6 +248,9 @@ def main() -> int:
         print(f"No lesson generated: {day.get('status')}")
         return 0
     verify_hukam(day)
+    if not os.environ.get("OPENAI_API_KEY"):
+        print("OPENAI_API_KEY is not configured; verified live Gurbani remains available, skipping commentary generation.")
+        return 0
     path = DATA / f"{day['amritsar_date']}.json"
     if path.exists() and not os.environ.get("FORCE_REGENERATE"):
         existing = json.loads(path.read_text(encoding="utf-8"))
