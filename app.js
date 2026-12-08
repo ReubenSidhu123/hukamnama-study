@@ -1,4 +1,6 @@
 const HUKAM_API = 'https://api.gurbanisoul.com/v1/hukamnama/today';
+const HUKAM_AUDIO_URL = 'https://old.sgpc.net/hukumnama/jpeg%20hukamnama/hukamnama.mp3';
+const HUKAM_AUDIO_PAGE = 'https://hs.sgpc.net/';
 const STORE_KEY = 'hukamnama-study-v1';
 
 const state = {
@@ -9,6 +11,71 @@ const state = {
   error: null,
   reviewReveal: false,
 };
+
+let hukamAudio = null;
+const audioState = { playing: false, current: 0, duration: 0, error: null };
+
+function ensureHukamAudio() {
+  if (hukamAudio) return hukamAudio;
+  hukamAudio = new Audio(HUKAM_AUDIO_URL);
+  hukamAudio.preload = 'metadata';
+  hukamAudio.addEventListener('play', () => { audioState.playing = true; audioState.error = null; updateAudioUi(); });
+  hukamAudio.addEventListener('pause', () => { audioState.playing = false; updateAudioUi(); });
+  hukamAudio.addEventListener('ended', () => { audioState.playing = false; audioState.current = 0; updateAudioUi(); });
+  hukamAudio.addEventListener('loadedmetadata', () => { audioState.duration = Number.isFinite(hukamAudio.duration) ? hukamAudio.duration : 0; updateAudioUi(); });
+  hukamAudio.addEventListener('durationchange', () => { audioState.duration = Number.isFinite(hukamAudio.duration) ? hukamAudio.duration : 0; updateAudioUi(); });
+  hukamAudio.addEventListener('timeupdate', () => { audioState.current = hukamAudio.currentTime || 0; updateAudioUi(); });
+  hukamAudio.addEventListener('error', () => { audioState.playing = false; audioState.error = 'The official SGPC audio could not be loaded in this browser.'; updateAudioUi(); });
+  return hukamAudio;
+}
+
+function formatAudioTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60).toString().padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function updateAudioUi() {
+  const play = document.getElementById('audioPlay');
+  const seek = document.getElementById('audioSeek');
+  const time = document.getElementById('audioTime');
+  const error = document.getElementById('audioError');
+  if (play) {
+    play.textContent = audioState.playing ? 'Ⅱ' : '▶';
+    play.setAttribute('aria-label', audioState.playing ? 'Pause Hukamnama audio' : 'Play Hukamnama audio');
+  }
+  if (seek) {
+    seek.max = audioState.duration || 1;
+    seek.value = Math.min(audioState.current, audioState.duration || 1);
+  }
+  if (time) time.textContent = `${formatAudioTime(audioState.current)} / ${audioState.duration ? formatAudioTime(audioState.duration) : '—:—'}`;
+  if (error) error.hidden = !audioState.error;
+}
+
+function audioView() {
+  return `<section class="section audio-section" aria-labelledby="listen-title">
+    <div class="audio-card">
+      <div class="audio-copy">
+        <div class="focus-label">Listen & follow</div>
+        <h2 id="listen-title">Today’s Hukamnama audio</h2>
+        <p>Official SGPC Mukhwak recording. Follow the Gurmukhi below while listening.</p>
+      </div>
+      <div class="audio-controls">
+        <button class="audio-skip" id="audioBack" type="button" aria-label="Go back 10 seconds">↶ <span>10</span></button>
+        <button class="audio-play" id="audioPlay" type="button" aria-label="Play Hukamnama audio">${audioState.playing ? 'Ⅱ' : '▶'}</button>
+        <div class="audio-timeline">
+          <input id="audioSeek" class="audio-seek" type="range" min="0" max="${audioState.duration || 1}" step="0.1" value="${Math.min(audioState.current, audioState.duration || 1)}" aria-label="Hukamnama audio position" />
+          <div class="audio-time" id="audioTime">${formatAudioTime(audioState.current)} / ${audioState.duration ? formatAudioTime(audioState.duration) : '—:—'}</div>
+        </div>
+      </div>
+      <div class="audio-error" id="audioError" ${audioState.error ? '' : 'hidden'}>
+        ${esc(audioState.error || '')} <a href="${HUKAM_AUDIO_PAGE}" target="_blank" rel="noreferrer">Open SGPC’s official Mukhwak page</a>.
+      </div>
+    </div>
+  </section>`;
+}
+
 
 const store = loadStore();
 
@@ -166,6 +233,7 @@ function todayView() {
   const h = state.hukam;
   return `${topbar()}<main>
     <section class="hero"><div class="hero-kicker">Hukamnama · Sri Harmandir Sahib</div><h1>${esc(h.raag || 'Today’s Hukamnama')}</h1><p class="hero-meta">${esc(h.author || 'Sri Guru Granth Sahib Ji')}<br>${esc(h.citation)}${h.ang_end && h.ang_end!==h.ang?`–${esc(h.ang_end)}`:''}</p></section>
+    ${audioView()}
     ${scriptureView()}
     ${lessonView()}
   </main>${nav()}`;
@@ -220,6 +288,29 @@ function bindEvents() {
     render();
   }));
   document.getElementById('retry')?.addEventListener('click', () => { state.loading=true; state.error=null; init(); });
+  document.getElementById('audioPlay')?.addEventListener('click', async () => {
+    const audio = ensureHukamAudio();
+    try {
+      if (audio.paused) await audio.play();
+      else audio.pause();
+    } catch {
+      audioState.error = 'Your browser blocked or could not reach the official SGPC audio.';
+      updateAudioUi();
+    }
+  });
+  document.getElementById('audioBack')?.addEventListener('click', () => {
+    const audio = ensureHukamAudio();
+    audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
+  });
+  document.getElementById('audioSeek')?.addEventListener('input', e => {
+    const audio = ensureHukamAudio();
+    const next = Number(e.target.value);
+    if (Number.isFinite(next)) audio.currentTime = next;
+  });
+  if (document.getElementById('audioPlay')) {
+    ensureHukamAudio();
+    updateAudioUi();
+  }
   document.getElementById('reveal')?.addEventListener('click', () => { state.reviewReveal=true; render(); });
   document.getElementById('markStudied')?.addEventListener('click', markStudied);
   document.querySelectorAll('[data-rating]').forEach(btn => btn.addEventListener('click', () => rateCard(btn.dataset.rating)));
