@@ -20,6 +20,12 @@ A deliberately quiet, installable web app for serious daily study of the Hukamna
 - Each phone stores its own studied days and spaced-review schedule in local storage.
 - No user database or account system is required for v1.
 
+## Audio
+
+The Today screen includes a custom play/pause, 10-second rewind and scrub control for SGPC's official daily Mukhwak audio. Gurbani is never synthesized by the app. If the official audio cannot be reached, the app links back to SGPC's Mukhwak page.
+
+Background simran is intentionally not bundled in v1: it will only be added from a clearly permitted source, will default to off, and will pause or duck whenever the Hukamnama audio is playing.
+
 ## Daily study structure
 
 The generated study layer contains:
