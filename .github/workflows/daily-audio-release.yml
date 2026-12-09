@@ -1,0 +1,55 @@
+name: Publish daily Hukamnama audio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily-audio-release.yml'
+  schedule:
+    - cron: '*/20 0-5 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-hukamnama-audio
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify SGPC date and download official Mukhwak
+        id: fetch
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="$(TZ=Asia/Kolkata date +%F)"
+          DISPLAY="$(TZ=Asia/Kolkata date +%d-%m-%Y)"
+          curl -fsSL --retry 3 --connect-timeout 20 'https://hs.sgpc.net/' -o /tmp/sgpc.html
+          if ! grep -q "$DISPLAY" /tmp/sgpc.html; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "SGPC page is not yet showing $DISPLAY."
+            exit 0
+          fi
+          curl -fL --retry 3 --connect-timeout 20             -A 'Mozilla/5.0'             'https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3'             -o /tmp/hukamnama.mp3
+          SIZE="$(stat -c%s /tmp/hukamnama.mp3)"
+          TYPE="$(file -b --mime-type /tmp/hukamnama.mp3)"
+          echo "Downloaded $SIZE bytes as $TYPE"
+          test "$SIZE" -gt 50000
+          test "$TYPE" = "audio/mpeg"
+          printf '%s\n' "$DATE" > /tmp/audio-date.txt
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Publish fixed release assets
+        if: steps.fetch.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view daily-audio --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release create daily-audio --repo "$GH_REPO"               --title "Daily Hukamnama audio"               --notes "Daily mirror of the official Sri Harmandir Sahib Mukhwak audio from SGPC, refreshed automatically."
+          fi
+          gh release upload daily-audio /tmp/hukamnama.mp3 /tmp/audio-date.txt             --repo "$GH_REPO" --clobber
