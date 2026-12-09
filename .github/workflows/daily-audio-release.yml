@@ -40,6 +40,9 @@ jobs:
           test "$SIZE" -gt 50000
           test "$TYPE" = "audio/mpeg"
           printf '%s\n' "$DATE" > /tmp/audio-date.txt
+          curl -fL --retry 2 --connect-timeout 20 \
+            'https://static1.squarespace.com/static/5994052af7e0ab9adf3371ae/t/5a9d16eb9140b7602dcd1b36/1520244554554/Gursevak%2BJatha%2B-%2B%2BVaheguru%2BSimran.mp3' \
+            -o /tmp/simran.mp3 || true
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Publish fixed release assets
         if: steps.fetch.outputs.ready == 'true'
