@@ -327,3 +327,47 @@ main{
   .word{grid-template-columns:102px 1fr;gap:12px}
   .simran{padding:8px 9px}
 }
+
+
+/* Clear background Simran player */
+.top { grid-template-columns:auto 1fr 36px; }
+.ambient{
+  display:grid;
+  grid-template-columns:1fr 38px minmax(90px,140px);
+  align-items:center;
+  gap:10px;
+  margin-top:8px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:rgba(255,255,255,.34);
+}
+.ambient-copy strong{
+  display:block;
+  font-family:var(--serif);
+  font-size:13px;
+  font-weight:600;
+}
+.ambient-copy small{
+  display:block;
+  margin-top:2px;
+  color:var(--muted);
+  font-size:9px;
+}
+.ambient-play{
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:50%;
+  background:rgba(21,36,58,.08);
+  color:var(--ink);
+  cursor:pointer;
+  font-size:13px;
+}
+.ambient-volume{
+  width:100%;
+  accent-color:var(--gold);
+}
+@media(max-width:520px){
+  .ambient{grid-template-columns:1fr 36px 92px;gap:8px}
+}
