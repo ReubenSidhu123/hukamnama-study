@@ -1,6 +1,5 @@
 const HUKAM_API = 'https://api.gurbanisoul.com/v1/hukamnama/today';
-const AUDIO_META_URL = 'https://raw.githubusercontent.com/ReubenSidhu123/hukamnama-study/audio-cache/audio.json';
-const AUDIO_FILE_URL = 'https://raw.githubusercontent.com/ReubenSidhu123/hukamnama-study/audio-cache/hukamnama.mp3';
+const HUKAM_AUDIO_URL = 'https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3';
 const HUKAM_AUDIO_PAGE = 'https://hs.sgpc.net/';
 const SIMRAN_URL = 'https://static1.squarespace.com/static/5994052af7e0ab9adf3371ae/t/5a9d16eb9140b7602dcd1b36/1520244554554/Gursevak%2BJatha%2B-%2B%2BVaheguru%2BSimran.mp3';
 const SIMRAN_INFO_URL = 'https://www.boss-uk.org/langar';
@@ -21,18 +20,9 @@ const audioState = { available: false, url: null, playing: false, current: 0, du
 const simranState = { playing: false, suspendedForHukam: false, error: null };
 
 async function prepareAudio(date) {
-  try {
-    const res = await fetch(AUDIO_META_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error('cache unavailable');
-    const meta = await res.json();
-    if (meta.date !== date) throw new Error('today’s recording is still preparing');
-    audioState.available = true;
-    audioState.url = `${AUDIO_FILE_URL}?d=${encodeURIComponent(date)}`;
-    audioState.error = null;
-  } catch {
-    audioState.available = false;
-    audioState.url = null;
-  }
+  audioState.available = true;
+  audioState.url = `${HUKAM_AUDIO_URL}?d=${encodeURIComponent(date)}`;
+  audioState.error = null;
 }
 
 function ensureSimranAudio() {
