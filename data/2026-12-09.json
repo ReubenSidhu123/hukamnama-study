@@ -1,0 +1,427 @@
+{
+  "schema_version": 2,
+  "source": {},
+  "generation": {
+    "commentary_origin": "manual-curated",
+    "locked": true,
+    "generated_at": "2026-12-09T10:15:00Z",
+    "note": "Curated against the verified live Hukamnama and SGPC daily Mukhwak for 9 December 2026. Gurbani remains supplied live by the verified source API."
+  },
+  "study": {
+    "title": "From receiving Naam to walking by the Guru’s hem",
+    "central_teaching": "Guru Ram Das Ji presents Naam not as an accessory added to an otherwise unchanged life, but as the treasure that gives life its true orientation. The shabad moves from grace received through the Guru, to the Rahao’s direct instruction to the mind, to a contrast with manmukh entanglement, and finally to radical humility: without the Guru’s guidance, the speaker admits he cannot even see the path clearly.",
+    "context": "This is a four-pada shabad in Raag Jaitsri by Guru Ram Das Ji. Its movement is deliberate: first the Guru’s grace and Naam are described as transformative; the Rahao then states the central instruction; the next pada diagnoses the manmukh condition of being caught in moh and maya; the third turns toward seva and becoming the servant of the servants; and the final pada ends not in self-confidence but in dependence on the Guru’s guidance.",
+    "rahao_focus": "The Rahao is the interpretive centre: “O my mind, turn toward the Divine Naam … without Naam, life is wasted.” The point is not that repeating a sound mechanically solves every worldly problem. Guru Sahib is re-ordering what the mind treats as ultimately worthwhile. Naam is presented as the orientation without which even an outwardly successful life can remain spiritually misdirected.",
+    "line_by_line": [
+      {
+        "source_line": 1,
+        "reference": "Opening · the jewel within",
+        "close_translation": "Within my heart the jewel-like Naam of Hari has come to dwell; the Guru has placed a hand upon my forehead.",
+        "vichaar": "The image is inward: the treasure is not somewhere far away to be acquired as a possession. Naam becomes established within the heart through the Guru. The Guru’s ‘hand upon the forehead’ conveys grace, protection and transformation, not merely intellectual instruction. The line therefore begins with gift before achievement.",
+        "words": [
+          {
+            "term": "ਹੀਅਰੈ",
+            "transliteration": "hee-arai",
+            "meaning": "within the heart; the inner centre of awareness"
+          },
+          {
+            "term": "ਰਤਨੁ",
+            "transliteration": "ratan",
+            "meaning": "jewel; something of unsurpassed value"
+          },
+          {
+            "term": "ਨਾਮੁ",
+            "transliteration": "naam",
+            "meaning": "the Divine Name/Reality as remembered and realised, not merely a label"
+          },
+          {
+            "term": "ਬਸਿਆ",
+            "transliteration": "basiaa",
+            "meaning": "came to dwell; became established within"
+          },
+          {
+            "term": "ਗੁਰਿ",
+            "transliteration": "gur",
+            "meaning": "through/by the Guru in this context"
+          }
+        ]
+      },
+      {
+        "source_line": 2,
+        "reference": "Opening · the burden is lifted",
+        "close_translation": "The stains and pains carried through birth after birth fall away; the Guru gives Naam and the debt is discharged.",
+        "vichaar": "The language of debt is moral and spiritual rather than financial. Guru Sahib depicts accumulated conditioning, wrongdoing and suffering as a burden that cannot simply be managed by the ego forever. Naam received through the Guru changes the relationship to that burden at its root.",
+        "words": [
+          {
+            "term": "ਕਿਲਬਿਖ",
+            "transliteration": "kilbikh",
+            "meaning": "sins, moral-spiritual stains, accumulated wrongdoing"
+          },
+          {
+            "term": "ਦੁਖ",
+            "transliteration": "dukh",
+            "meaning": "suffering, distress, the pain bound up with misorientation"
+          },
+          {
+            "term": "ਦੀਓ",
+            "transliteration": "dee-o",
+            "meaning": "gave; bestowed"
+          },
+          {
+            "term": "ਰਿਨੁ",
+            "transliteration": "rin",
+            "meaning": "debt; an accumulated burden or liability"
+          },
+          {
+            "term": "ਲਾਥਾ",
+            "transliteration": "laathaa",
+            "meaning": "removed, discharged, lifted off"
+          }
+        ]
+      },
+      {
+        "source_line": 3,
+        "reference": "Rahao · address to the mind",
+        "close_translation": "O my mind, remember and devote yourself to the Divine Naam; in it lie all true purposes.",
+        "vichaar": "Guru Sahib now turns directly toward the mind. ਭਜੁ is deeper than simply ‘say’: it carries the sense of turning toward, remembering, loving and serving. ਸਭਿ ਅਰਥਾ should not be reduced to a promise that every personal wish will be granted. The shabad is redefining what genuinely fulfils human life.",
+        "words": [
+          {
+            "term": "ਮਨ",
+            "transliteration": "man",
+            "meaning": "mind; the inner faculty being instructed"
+          },
+          {
+            "term": "ਭਜੁ",
+            "transliteration": "bhaj",
+            "meaning": "remember, turn toward, devote yourself to, lovingly serve"
+          },
+          {
+            "term": "ਰਾਮ",
+            "transliteration": "raam",
+            "meaning": "the all-pervading Divine; not limited here to a historical figure"
+          },
+          {
+            "term": "ਸਭਿ",
+            "transliteration": "sabh",
+            "meaning": "all"
+          },
+          {
+            "term": "ਅਰਥਾ",
+            "transliteration": "arthaa",
+            "meaning": "purposes, ends, aims, what is truly worth attaining"
+          }
+        ]
+      },
+      {
+        "source_line": 4,
+        "reference": "Rahao · what makes life fruitful",
+        "close_translation": "The Perfect Guru has made the Divine Naam firm within me; without Naam, human life passes in vain.",
+        "vichaar": "ਦ੍ਰਿੜਾਇਆ is important: Naam is not meant to remain an occasional idea remembered only in religious settings. It is made firm, rooted and dependable in consciousness. ਬਿਰਥਾ is therefore not saying an ordinary life has no value; it warns that life is squandered when its deepest opportunity—to awaken to the Divine—is never realised.",
+        "words": [
+          {
+            "term": "ਪੂਰੈ",
+            "transliteration": "poorae",
+            "meaning": "perfect, complete"
+          },
+          {
+            "term": "ਦ੍ਰਿੜਾਇਆ",
+            "transliteration": "drirraa-i-aa",
+            "meaning": "made firm, rooted, deeply established"
+          },
+          {
+            "term": "ਬਿਨੁ",
+            "transliteration": "bin",
+            "meaning": "without"
+          },
+          {
+            "term": "ਨਾਵੈ",
+            "transliteration": "naavai",
+            "meaning": "Naam; the Divine Name/remembered Reality"
+          },
+          {
+            "term": "ਬਿਰਥਾ",
+            "transliteration": "birthaa",
+            "meaning": "wasted, fruitless, spent without fulfilling its deepest purpose"
+          }
+        ]
+      },
+      {
+        "source_line": 5,
+        "reference": "Diagnosis · the manmukh condition",
+        "close_translation": "Without the Guru, the manmukh remains foolish and is continually caught in attachment to maya.",
+        "vichaar": "Manmukh here is not a label for a group of ‘bad people’. It describes a mode of consciousness led by its own unexamined mind—desire, fear, self-reference and attachment—rather than being re-oriented by the Guru. Maya is not simply the physical world; the problem is the spell of attachment and misidentification within it.",
+        "words": [
+          {
+            "term": "ਮੂੜ",
+            "transliteration": "moorh",
+            "meaning": "spiritually undiscerning, foolish"
+          },
+          {
+            "term": "ਮਨਮੁਖ",
+            "transliteration": "manmukh",
+            "meaning": "one oriented by the self-willed mind rather than toward the Guru"
+          },
+          {
+            "term": "ਮੋਹ",
+            "transliteration": "moh",
+            "meaning": "clinging attachment, possessive emotional entanglement"
+          },
+          {
+            "term": "ਮਾਇਆ",
+            "transliteration": "maaiaa",
+            "meaning": "the transient world as it captivates consciousness through attachment and misperception"
+          },
+          {
+            "term": "ਫਾਥਾ",
+            "transliteration": "faathaa",
+            "meaning": "caught, trapped, entangled"
+          }
+        ]
+      },
+      {
+        "source_line": 6,
+        "reference": "Diagnosis · a life without surrender",
+        "close_translation": "They never serve at the feet of the holy/Guru-centred ones; their whole life is rendered fruitless.",
+        "vichaar": "‘Serving the feet’ is the devotional idiom of humility, nearness and learning. The contrast is not between worldly work and religious withdrawal. It is between a life that never bows its self-certainty before Gurmat and one that becomes teachable through sangat, seva and the Guru’s Shabad.",
+        "words": [
+          {
+            "term": "ਸਾਧੂ",
+            "transliteration": "saadhoo",
+            "meaning": "the holy, spiritually oriented person; in context, Guru-centred company"
+          },
+          {
+            "term": "ਚਰਣ",
+            "transliteration": "charan",
+            "meaning": "feet; an image of refuge, humility and discipleship"
+          },
+          {
+            "term": "ਸੇਵੇ",
+            "transliteration": "sevae",
+            "meaning": "serves, attends upon, lives in devoted relationship"
+          },
+          {
+            "term": "ਕਬਹੂ",
+            "transliteration": "kabhoo",
+            "meaning": "ever, at any time"
+          },
+          {
+            "term": "ਜਨਮੁ",
+            "transliteration": "janam",
+            "meaning": "human life, birth"
+          }
+        ]
+      },
+      {
+        "source_line": 7,
+        "reference": "Transformation · becoming sanāth",
+        "close_translation": "Those who serve at the feet of the holy, at the feet of the Guru-centred, make their human birth fruitful; they become sanāth—no longer without a Master or refuge.",
+        "vichaar": "ਸਨਾਥਾ is a rich word. The opposite is spiritually orphaned or without anchoring. Guru Sahib is describing a life that now belongs somewhere: not owned by ego, but sheltered and directed through the Guru. Fruitfulness is therefore relational, not merely a tally of good deeds.",
+        "words": [
+          {
+            "term": "ਸਾਧ",
+            "transliteration": "saadh",
+            "meaning": "holy/Guru-oriented company"
+          },
+          {
+            "term": "ਪਗ",
+            "transliteration": "pag",
+            "meaning": "feet; again the image of humble nearness"
+          },
+          {
+            "term": "ਸਫਲਿਓ",
+            "transliteration": "safalio",
+            "meaning": "became fruitful, fulfilled its purpose"
+          },
+          {
+            "term": "ਸਨਾਥਾ",
+            "transliteration": "sanaathaa",
+            "meaning": "having a Master/protector/refuge; no longer spiritually orphaned"
+          }
+        ]
+      },
+      {
+        "source_line": 8,
+        "reference": "Prayer · servant of the servants",
+        "close_translation": "Make me the servant of the servants of Your servants; O Hari, Lord of the world, shower Your compassion upon me.",
+        "vichaar": "This is a direct assault on spiritual status-seeking. The desired ‘position’ is not to become impressive, recognised or superior, but ਦਾਸੁ ਦਾਸ ਦਾਸਨ ਕੋ—the servant of those who serve. In Gurmat, humility is not self-hatred; it is freedom from the need to place the separate self at the centre.",
+        "words": [
+          {
+            "term": "ਦਾਸੁ",
+            "transliteration": "daas",
+            "meaning": "servant; one who belongs in loving service"
+          },
+          {
+            "term": "ਦਾਸਨ",
+            "transliteration": "daasan",
+            "meaning": "of the servants"
+          },
+          {
+            "term": "ਦਇਆ",
+            "transliteration": "da-i-aa",
+            "meaning": "compassion, mercy"
+          },
+          {
+            "term": "ਧਾਰਿ",
+            "transliteration": "dhaar",
+            "meaning": "bestow, extend, hold toward"
+          },
+          {
+            "term": "ਜਗੰਨਾਥਾ",
+            "transliteration": "jagannaathaa",
+            "meaning": "Lord/Master of the world"
+          }
+        ]
+      },
+      {
+        "source_line": 9,
+        "reference": "Final pada · admitting blindness",
+        "close_translation": "We are blind, without true knowledge, ignorant—how can we walk the road, the path?",
+        "vichaar": "The shabad reaches a striking form of epistemic humility. The speaker does not claim that religious identity itself guarantees clear sight. Haumai naturally assumes ‘I know the way’. Guru Sahib instead makes genuine spiritual progress begin with recognition of how deeply our perception is shaped by ignorance and maya.",
+        "words": [
+          {
+            "term": "ਅੰਧੁਲੇ",
+            "transliteration": "andhulae",
+            "meaning": "blind; spiritually unable to see clearly"
+          },
+          {
+            "term": "ਗਿਆਨਹੀਨ",
+            "transliteration": "giaan-heen",
+            "meaning": "without true spiritual understanding"
+          },
+          {
+            "term": "ਅਗਿਆਨੀ",
+            "transliteration": "agiaanee",
+            "meaning": "ignorant, lacking discernment"
+          },
+          {
+            "term": "ਮਾਰਗਿ",
+            "transliteration": "maarag",
+            "meaning": "on the road, way"
+          },
+          {
+            "term": "ਪੰਥਾ",
+            "transliteration": "panthaa",
+            "meaning": "path, course to be walked"
+          }
+        ]
+      },
+      {
+        "source_line": 10,
+        "reference": "Final prayer · hold the Guru’s hem",
+        "close_translation": "Give us blind ones the Guru’s hem to hold; servant Nanak says: holding to it, may we walk toward union.",
+        "vichaar": "The final image resolves the shabad. The answer to spiritual blindness is not greater confidence in the isolated self, but holding the Guru’s ਅੰਚਲ—the hem or protective edge of the garment. The metaphor is intimate: let the Shabad guide where our own vision is unreliable. The movement of the whole shabad is therefore grace → Naam → diagnosis of self-willed entanglement → humility → guided walking.",
+        "words": [
+          {
+            "term": "ਅੰਚਲੁ",
+            "transliteration": "anchal",
+            "meaning": "hem or edge of a garment; metaphorically the Guru’s shelter/guidance"
+          },
+          {
+            "term": "ਦੀਜੈ",
+            "transliteration": "deejai",
+            "meaning": "please give, grant"
+          },
+          {
+            "term": "ਜਨ",
+            "transliteration": "jan",
+            "meaning": "servant, devotee"
+          },
+          {
+            "term": "ਚਲਹ",
+            "transliteration": "chalah",
+            "meaning": "may we walk, proceed"
+          },
+          {
+            "term": "ਮਿਲੰਥਾ",
+            "transliteration": "milanthaa",
+            "meaning": "toward meeting/union; walking in nearness with the Divine"
+          }
+        ]
+      }
+    ],
+    "key_words": [
+      {
+        "term": "ਨਾਮੁ",
+        "transliteration": "naam",
+        "meaning_in_context": "The Divine Name/Reality becoming the governing orientation of consciousness.",
+        "nuance": "The shabad does not reduce Naam to vocal repetition alone: Naam ‘dwells’ in the heart and is made firm by the Guru."
+      },
+      {
+        "term": "ਮਨਮੁਖ",
+        "transliteration": "manmukh",
+        "meaning_in_context": "A person or mode of consciousness led by the self-willed mind.",
+        "nuance": "The contrast is directional: manmukh is mind-facing/self-facing rather than Guru-facing."
+      },
+      {
+        "term": "ਮੋਹ",
+        "transliteration": "moh",
+        "meaning_in_context": "Clinging attachment that binds perception and identity.",
+        "nuance": "Love itself is not condemned; the problem is possessive entanglement that makes transient things ultimate."
+      },
+      {
+        "term": "ਸਨਾਥਾ",
+        "transliteration": "sanaathaa",
+        "meaning_in_context": "Having a Master, protector and refuge.",
+        "nuance": "A fruitful life is pictured as no longer spiritually orphaned or self-grounded."
+      },
+      {
+        "term": "ਅੰਚਲੁ",
+        "transliteration": "anchal",
+        "meaning_in_context": "The Guru’s hem—an image of shelter and guidance.",
+        "nuance": "The ending deliberately replaces self-sufficiency with dependence on the Guru’s direction."
+      }
+    ],
+    "gurmat_connections": [
+      {
+        "concept": "Naam",
+        "explanation": "Naam is the shabad’s centre of gravity: jewel, gift, inner dwelling, firm orientation and the condition for a life not being spiritually wasted."
+      },
+      {
+        "concept": "Haumai",
+        "explanation": "Haumai is not named directly in every line, but the movement away from manmukh self-direction toward ‘servant of the servants’ and admitting blindness is a clear dismantling of independent self-certainty."
+      },
+      {
+        "concept": "Maya & Moh",
+        "explanation": "Maya is presented through entanglement: the mind becomes caught when attachment governs what it treats as real, secure and worth pursuing."
+      },
+      {
+        "concept": "Guru / Shabad",
+        "explanation": "The Guru does not merely provide information. The Guru bestows Naam, makes it firm, gives refuge and becomes the guidance by which the path can actually be walked."
+      },
+      {
+        "concept": "Kirpa",
+        "explanation": "The shabad begins and ends in dependence on grace. The transformation is not narrated as the ego’s self-manufactured spiritual achievement."
+      }
+    ],
+    "listener_transformation": "Guru Sahib is trying to move the listener from ‘I can organise my own life and add spirituality on top’ toward ‘without the Guru’s reorientation, even my way of seeing is unreliable’. The desired outcome is not passivity; it is a life whose action is increasingly rooted in Naam, humility, sangat and guidance rather than in the reflexes of the self-willed mind.",
+    "deeper_vichaar": "Notice how the shabad becomes progressively less self-congratulatory. It starts with a treasure being received, not earned. The Rahao tells the mind what is truly worth centring. The manmukh section exposes why the ordinary mind resists that centre: moh and maya continuously capture attention. Then the spiritual ambition itself is purified—rather than asking to become exalted, the speaker asks to become the servant of servants. Finally, even the capacity to walk the path is not claimed as ‘mine’: the Guru’s hem must be given. This is a compact anatomy of Gurmat practice: grace awakens Naam; Naam exposes misorientation; humility makes the person teachable; Guru-centred living becomes the path.",
+    "reflection": "When I feel certain that my own reaction, desire or fear is obviously correct today, can I notice the possibility that I am spiritually ‘blind’ in that moment—and hold to Gurmat before obeying the first impulse?",
+    "review_cards": [
+      {
+        "id": "rahau-centre",
+        "tag": "Rahao",
+        "prompt": "What is the Rahao asking the mind to centre, and what does ‘without Naam life is birtha’ mean beyond literal repetition?",
+        "answer": "The mind is told to turn toward and become established in Divine Naam. ‘Biratha’ warns of a life whose deepest human opportunity is squandered; Naam here is an inward orientation made firm through the Guru, not merely mechanical utterance."
+      },
+      {
+        "id": "manmukh",
+        "tag": "Manmukh",
+        "prompt": "Why is ‘manmukh’ in this shabad deeper than simply calling someone a bad or arrogant person?",
+        "answer": "It describes a direction of consciousness: being led by the self-willed, unexamined mind and therefore remaining vulnerable to moh and maya, rather than being re-oriented by the Guru."
+      },
+      {
+        "id": "anchal",
+        "tag": "Guru",
+        "prompt": "What does the final image of holding the Guru’s ‘anchal’ add to the shabad’s teaching?",
+        "answer": "It ends with epistemic humility. The speaker admits spiritual blindness and asks for the Guru’s shelter and guidance, replacing self-sufficiency with being led by Shabad."
+      },
+      {
+        "id": "sanaath",
+        "tag": "Vocabulary",
+        "prompt": "What does ‘sanaath’ communicate in the third pada?",
+        "answer": "A life that has a Master, protector and refuge—no longer spiritually orphaned or grounded only in the separate self."
+      }
+    ]
+  },
+  "related_gurbani": []
+}
