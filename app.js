@@ -87,9 +87,6 @@ function resumeSimranAfterHukam() {
 }
 
 function updateSimranUi() {
-  document.querySelectorAll('[data-simran-toggle]').forEach(btn => {
-    const on = !!store.simranEnabled;
-    btn.classList.toggle('active', on);
     btn.innerHTML = `<span class="simran-dot"></span><span>Simran ${on ? 'on' : 'off'}</span>`;
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
@@ -178,11 +175,6 @@ function audioView() {
   </div>`;
 }
 
-function simranToggle() {
-  const on = !!store.simranEnabled;
-  return `<button class="simran-toggle ${on ? 'active' : ''}" data-simran-toggle type="button" aria-pressed="${on ? 'true' : 'false'}"><span class="simran-dot"></span><span>Simran ${on ? 'on' : 'off'}</span></button>`;
-}
-
 const store = loadStore();
 
 function loadStore() {
@@ -266,7 +258,6 @@ async function init() {
 function topbar() {
   return `<header class="topbar">
     <div class="brand"><span class="brand-mark">ੴ</span><span class="brand-title">Hukamnama</span></div>
-    ${simranToggle()}
   </header>`;
 }
 
@@ -389,7 +380,6 @@ function studyView() {
     <header class="reader-topbar">
       <button id="backToday" class="reader-back" type="button">← <span>Today</span></button>
       <div class="reader-top-title"><strong>${esc(h.raag || 'Hukamnama')}</strong><small>${esc(h.citation)}</small></div>
-      ${simranToggle()}
     </header>
     <main class="reader-main">
       ${audioView()}
@@ -467,7 +457,7 @@ function bindEvents() {
     render();
   }));
   document.getElementById('openStudy')?.addEventListener('click', () => {
-    window.location.href = './study.html?v=20261209e';
+    window.location.href = './study.html?v=20261209f';
   });
   document.getElementById('backToday')?.addEventListener('click', () => {
     if (hukamAudio && !hukamAudio.paused) hukamAudio.pause();
