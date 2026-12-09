@@ -347,8 +347,7 @@ function todayView() {
     ${s ? `<section class="today-thread">
       <div class="focus-label">Today’s central thread</div>
       <h2>${esc(s.title || 'Today’s teaching')}</h2>
-      <p>${esc(s.central_teaching || '')}</p>
-    </section>` : `<section class="today-thread muted"><div class="focus-label">Study layer</div><p>Today’s deeper lesson is still preparing. The verified Hukamnama is available to read now.</p></section>`}
+    </section>` : `<section class="today-thread muted"><div class="focus-label">Study layer</div><p>Today’s deeper lesson is still preparing.</p></section>`}
     <button class="open-reader" id="openStudy" type="button">
       <span><strong>Open Hukamnama</strong><small>Read · listen · understand line by line</small></span><span class="open-reader-arrow">→</span>
     </button>
