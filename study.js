@@ -57,7 +57,7 @@ async function fetchHukam(){
 }
 async function fetchLesson(date){
   try{
-    const r=await fetch(`./data/${date}.json?v=20261209e`,{cache:'no-store'});
+    const r=await fetch(`./data/${date}.json?v=20261209f`,{cache:'no-store'});
     if(!r.ok) return null;
     const doc=await r.json();
     if(doc?.source?.range_sha256 && doc.source.range_sha256!==state.hukam.range_sha256) return null;
@@ -69,41 +69,78 @@ function ensureSimran(){
   if(simranAudio) return simranAudio;
   simranAudio=new Audio(SIMRAN_AUDIO);
   simranAudio.loop=true;
-  simranAudio.preload='none';
-  simranAudio.volume=.09;
-  simranAudio.addEventListener('error',()=>{ setSimranUi(false,'Simran audio unavailable'); });
+  simranAudio.preload='metadata';
+  simranAudio.volume=Number.isFinite(Number(store.simranVolume)) ? Math.min(.45, Math.max(.05, Number(store.simranVolume))) : .22;
+  simranAudio.addEventListener('play',()=>{ store.simranEnabled=true; saveStore(); updateSimranUi(); });
+  simranAudio.addEventListener('pause',()=>{ updateSimranUi(); });
+  simranAudio.addEventListener('waiting',()=>{ updateSimranUi('Loading…'); });
+  simranAudio.addEventListener('canplay',()=>{ updateSimranUi(); });
+  simranAudio.addEventListener('error',()=>{ store.simranEnabled=false; saveStore(); updateSimranUi('Audio unavailable'); });
   return simranAudio;
 }
 async function toggleSimran(){
-  store.simranEnabled=!store.simranEnabled;
-  saveStore();
-  if(!store.simranEnabled){
+  const audio=ensureSimran();
+  if(!audio.paused){
+    store.simranEnabled=false;
     simranSuspended=false;
-    if(simranAudio) simranAudio.pause();
-    setSimranUi(false);
+    audio.pause();
+    saveStore();
+    updateSimranUi();
     return;
   }
-  setSimranUi(true);
-  if(state.audioPlaying){simranSuspended=true;return}
-  try{await ensureSimran().play()}catch{setSimranUi(true,'Tap once more to start')}
+  if(state.audioPlaying){
+    store.simranEnabled=true;
+    simranSuspended=true;
+    saveStore();
+    updateSimranUi('Paused while Hukamnama plays');
+    return;
+  }
+  store.simranEnabled=true;
+  saveStore();
+  try{
+    await audio.play();
+  }catch{
+    store.simranEnabled=false;
+    saveStore();
+    updateSimranUi('Could not start audio');
+  }
 }
-function setSimranUi(on=store.simranEnabled,note=''){
-  const b=document.getElementById('simranToggle');
-  if(!b) return;
-  b.classList.toggle('active',!!on);
-  b.setAttribute('aria-pressed',on?'true':'false');
-  b.innerHTML=`<span class="dot"></span><span>${note?esc(note):(on?'Simran on':'Simran off')}</span>`;
+function setSimranVolume(value){
+  const v=Math.min(.45,Math.max(.05,Number(value)||.22));
+  store.simranVolume=v;
+  saveStore();
+  ensureSimran().volume=v;
+  updateSimranUi();
+}
+function updateSimranUi(note=''){
+  const play=document.getElementById('simranPlay');
+  const status=document.getElementById('simranStatus');
+  const volume=document.getElementById('simranVolume');
+  const audio=simranAudio;
+  const actuallyPlaying=!!audio && !audio.paused && !audio.ended;
+  if(play){
+    play.textContent=actuallyPlaying?'Ⅱ':'▶';
+    play.setAttribute('aria-label',actuallyPlaying?'Pause background Simran':'Play background Simran');
+  }
+  if(status){
+    if(note) status.textContent=note;
+    else if(simranSuspended && store.simranEnabled) status.textContent='Paused while Hukamnama plays';
+    else if(actuallyPlaying) status.textContent='Playing quietly in the background';
+    else status.textContent='Off';
+  }
+  if(volume) volume.value=String(store.simranVolume ?? .22);
 }
 function pauseSimran(){
   if(store.simranEnabled && simranAudio && !simranAudio.paused){
     simranSuspended=true;
     simranAudio.pause();
+    updateSimranUi('Paused while Hukamnama plays');
   }
 }
 function resumeSimran(){
   if(store.simranEnabled && simranSuspended){
     simranSuspended=false;
-    ensureSimran().play().catch(()=>{});
+    ensureSimran().play().catch(()=>{ store.simranEnabled=false; saveStore(); updateSimranUi('Could not resume'); });
   }
 }
 
@@ -134,9 +171,9 @@ function updateAudio(){
 function header(){
   const h=state.hukam;
   return `<header class="top">
-    <a class="back" href="./?v=20261209e" aria-label="Back to Today">← <span>Today</span></a>
+    <a class="back" href="./?v=20261209f" aria-label="Back to Today">← <span>Today</span></a>
     <div class="title"><strong>${esc(h.raag||'Hukamnama')}</strong><small>${esc(h.citation||'Sri Guru Granth Sahib Ji')}</small></div>
-    <button class="simran ${store.simranEnabled?'active':''}" id="simranToggle" type="button" aria-pressed="${store.simranEnabled?'true':'false'}"><span class="dot"></span><span>${store.simranEnabled?'Simran on':'Simran off'}</span></button>
+    <span></span>
   </header>`;
 }
 function audioBar(){
@@ -147,7 +184,13 @@ function audioBar(){
       <input id="seek" type="range" min="0" max="1" value="0" step=".1" aria-label="Audio position">
       <div class="track-meta"><span id="audioStatus">Official Sri Harmandir Sahib Mukhwak</span><span id="time">0:00 / —:—</span></div>
     </div>
-  </div></div>`;
+  </div>
+  <div class="ambient">
+    <div class="ambient-copy"><strong>Background Simran</strong><small id="simranStatus">Off</small></div>
+    <button class="ambient-play" id="simranPlay" type="button" aria-label="Play background Simran">▶</button>
+    <input id="simranVolume" class="ambient-volume" type="range" min="0.05" max="0.45" step="0.01" value="${store.simranVolume ?? .22}" aria-label="Background Simran volume">
+  </div>
+  </div>`;
 }
 
 function findStudy(studies,index){
@@ -187,7 +230,7 @@ function deepSection(s){
 function render(){
   const root=document.getElementById('readerApp');
   if(state.error){
-    root.innerHTML=`<main><div class="error-box"><strong>Unable to open the verified Hukamnama.</strong><br>${esc(state.error)}<br><br><a href="./?v=20261209e">Back to Today</a></div></main>`;
+    root.innerHTML=`<main><div class="error-box"><strong>Unable to open the verified Hukamnama.</strong><br>${esc(state.error)}<br><br><a href="./?v=20261209f">Back to Today</a></div></main>`;
     return;
   }
   if(!state.hukam){
@@ -233,7 +276,8 @@ function markStudied(){
   render();
 }
 function bind(){
-  document.getElementById('simranToggle')?.addEventListener('click',toggleSimran);
+  document.getElementById('simranPlay')?.addEventListener('click',toggleSimran);
+  document.getElementById('simranVolume')?.addEventListener('input',e=>setSimranVolume(e.target.value));
   document.getElementById('play')?.addEventListener('click',async()=>{
     const a=ensureHukamAudio();
     try{a.paused?await a.play():a.pause()}catch{state.audioError='Tap again or check your connection.';updateAudio()}
@@ -242,7 +286,7 @@ function bind(){
   document.getElementById('seek')?.addEventListener('input',e=>{const n=Number(e.target.value);if(Number.isFinite(n)) ensureHukamAudio().currentTime=n});
   document.getElementById('markStudied')?.addEventListener('click',markStudied);
   updateAudio();
-  setSimranUi();
+  updateSimranUi();
 }
 async function init(){
   render();
@@ -253,7 +297,7 @@ async function init(){
   render();
   if(store.simranEnabled){
     document.addEventListener('pointerdown',()=>{
-      if(!state.audioPlaying) ensureSimran().play().catch(()=>{});
+      if(!state.audioPlaying && store.simranEnabled) ensureSimran().play().catch(()=>{ store.simranEnabled=false; saveStore(); updateSimranUi('Could not start audio'); });
     },{once:true});
   }
 }
