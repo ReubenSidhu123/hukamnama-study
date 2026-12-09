@@ -1,6 +1,9 @@
 const HUKAM_API = 'https://api.gurbanisoul.com/v1/hukamnama/today';
-const HUKAM_AUDIO_URL = 'https://old.sgpc.net/hukumnama/jpeg%20hukamnama/hukamnama.mp3';
+const AUDIO_META_URL = 'https://raw.githubusercontent.com/ReubenSidhu123/hukamnama-study/audio-cache/audio.json';
+const AUDIO_FILE_URL = 'https://raw.githubusercontent.com/ReubenSidhu123/hukamnama-study/audio-cache/hukamnama.mp3';
 const HUKAM_AUDIO_PAGE = 'https://hs.sgpc.net/';
+const SIMRAN_URL = 'https://static1.squarespace.com/static/5994052af7e0ab9adf3371ae/t/5a9d16eb9140b7602dcd1b36/1520244554554/Gursevak%2BJatha%2B-%2B%2BVaheguru%2BSimran.mp3';
+const SIMRAN_INFO_URL = 'https://www.boss-uk.org/langar';
 const STORE_KEY = 'hukamnama-study-v1';
 
 const state = {
@@ -13,19 +16,122 @@ const state = {
 };
 
 let hukamAudio = null;
-const audioState = { playing: false, current: 0, duration: 0, error: null };
+let simranAudio = null;
+const audioState = { available: false, url: null, playing: false, current: 0, duration: 0, error: null };
+const simranState = { playing: false, suspendedForHukam: false, error: null };
+
+async function prepareAudio(date) {
+  try {
+    const res = await fetch(AUDIO_META_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('cache unavailable');
+    const meta = await res.json();
+    if (meta.date !== date) throw new Error('today’s recording is still preparing');
+    audioState.available = true;
+    audioState.url = `${AUDIO_FILE_URL}?d=${encodeURIComponent(date)}`;
+    audioState.error = null;
+  } catch {
+    audioState.available = false;
+    audioState.url = null;
+  }
+}
+
+function ensureSimranAudio() {
+  if (simranAudio) return simranAudio;
+  simranAudio = new Audio(SIMRAN_URL);
+  simranAudio.loop = true;
+  simranAudio.preload = 'none';
+  simranAudio.volume = 0.10;
+  simranAudio.addEventListener('play', () => { simranState.playing = true; simranState.error = null; updateSimranUi(); });
+  simranAudio.addEventListener('pause', () => { simranState.playing = false; updateSimranUi(); });
+  simranAudio.addEventListener('error', () => { simranState.playing = false; simranState.error = 'Simran audio could not be reached.'; updateSimranUi(); });
+  return simranAudio;
+}
+
+async function setSimran(enabled) {
+  store.simranEnabled = !!enabled;
+  saveStore();
+  const audio = ensureSimranAudio();
+  if (!enabled) {
+    simranState.suspendedForHukam = false;
+    audio.pause();
+    updateSimranUi();
+    return;
+  }
+  if (audioState.playing) {
+    simranState.suspendedForHukam = true;
+    updateSimranUi();
+    return;
+  }
+  try {
+    await audio.play();
+  } catch {
+    simranState.error = 'Tap Simran again to start background audio.';
+    updateSimranUi();
+  }
+}
+
+function pauseSimranForHukam() {
+  if (store.simranEnabled && simranAudio && !simranAudio.paused) {
+    simranState.suspendedForHukam = true;
+    simranAudio.pause();
+  }
+}
+
+function resumeSimranAfterHukam() {
+  if (!store.simranEnabled || !simranState.suspendedForHukam) return;
+  simranState.suspendedForHukam = false;
+  ensureSimranAudio().play().catch(() => {});
+}
+
+function updateSimranUi() {
+  document.querySelectorAll('[data-simran-toggle]').forEach(btn => {
+    const on = !!store.simranEnabled;
+    btn.classList.toggle('active', on);
+    btn.innerHTML = `<span class="simran-dot"></span><span>Simran ${on ? 'on' : 'off'}</span>`;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 
 function ensureHukamAudio() {
-  if (hukamAudio) return hukamAudio;
-  hukamAudio = new Audio(HUKAM_AUDIO_URL);
+  if (!audioState.available || !audioState.url) return null;
+  if (hukamAudio && hukamAudio.src === audioState.url) return hukamAudio;
+  if (hukamAudio) hukamAudio.pause();
+  hukamAudio = new Audio(audioState.url);
   hukamAudio.preload = 'metadata';
-  hukamAudio.addEventListener('play', () => { audioState.playing = true; audioState.error = null; updateAudioUi(); });
-  hukamAudio.addEventListener('pause', () => { audioState.playing = false; updateAudioUi(); });
-  hukamAudio.addEventListener('ended', () => { audioState.playing = false; audioState.current = 0; updateAudioUi(); });
-  hukamAudio.addEventListener('loadedmetadata', () => { audioState.duration = Number.isFinite(hukamAudio.duration) ? hukamAudio.duration : 0; updateAudioUi(); });
-  hukamAudio.addEventListener('durationchange', () => { audioState.duration = Number.isFinite(hukamAudio.duration) ? hukamAudio.duration : 0; updateAudioUi(); });
-  hukamAudio.addEventListener('timeupdate', () => { audioState.current = hukamAudio.currentTime || 0; updateAudioUi(); });
-  hukamAudio.addEventListener('error', () => { audioState.playing = false; audioState.error = 'The official SGPC audio could not be loaded in this browser.'; updateAudioUi(); });
+  hukamAudio.addEventListener('play', () => {
+    audioState.playing = true;
+    audioState.error = null;
+    pauseSimranForHukam();
+    updateAudioUi();
+  });
+  hukamAudio.addEventListener('pause', () => {
+    audioState.playing = false;
+    updateAudioUi();
+    resumeSimranAfterHukam();
+  });
+  hukamAudio.addEventListener('ended', () => {
+    audioState.playing = false;
+    audioState.current = 0;
+    updateAudioUi();
+    resumeSimranAfterHukam();
+  });
+  hukamAudio.addEventListener('loadedmetadata', () => {
+    audioState.duration = Number.isFinite(hukamAudio.duration) ? hukamAudio.duration : 0;
+    updateAudioUi();
+  });
+  hukamAudio.addEventListener('durationchange', () => {
+    audioState.duration = Number.isFinite(hukamAudio.duration) ? hukamAudio.duration : 0;
+    updateAudioUi();
+  });
+  hukamAudio.addEventListener('timeupdate', () => {
+    audioState.current = hukamAudio.currentTime || 0;
+    updateAudioUi();
+  });
+  hukamAudio.addEventListener('error', () => {
+    audioState.playing = false;
+    audioState.error = 'The official recording could not be loaded from the secure cache.';
+    updateAudioUi();
+  });
   return hukamAudio;
 }
 
@@ -40,42 +146,39 @@ function updateAudioUi() {
   const play = document.getElementById('audioPlay');
   const seek = document.getElementById('audioSeek');
   const time = document.getElementById('audioTime');
-  const error = document.getElementById('audioError');
+  const status = document.getElementById('audioStatus');
   if (play) {
     play.textContent = audioState.playing ? 'Ⅱ' : '▶';
+    play.disabled = !audioState.available;
     play.setAttribute('aria-label', audioState.playing ? 'Pause Hukamnama audio' : 'Play Hukamnama audio');
   }
   if (seek) {
+    seek.disabled = !audioState.available;
     seek.max = audioState.duration || 1;
     seek.value = Math.min(audioState.current, audioState.duration || 1);
   }
   if (time) time.textContent = `${formatAudioTime(audioState.current)} / ${audioState.duration ? formatAudioTime(audioState.duration) : '—:—'}`;
-  if (error) error.hidden = !audioState.error;
+  if (status) {
+    status.textContent = audioState.error || (audioState.available ? 'Official SGPC Mukhwak · secure playback' : 'Today’s audio is preparing');
+    status.classList.toggle('error', !!audioState.error);
+  }
 }
 
 function audioView() {
-  return `<section class="section audio-section" aria-labelledby="listen-title">
-    <div class="audio-card">
-      <div class="audio-copy">
-        <div class="focus-label">Listen & follow</div>
-        <h2 id="listen-title">Today’s Hukamnama audio</h2>
-        <p>Official SGPC Mukhwak recording. Follow the Gurmukhi below while listening.</p>
-      </div>
-      <div class="audio-controls">
-        <button class="audio-skip" id="audioBack" type="button" aria-label="Go back 10 seconds">↶ <span>10</span></button>
-        <button class="audio-play" id="audioPlay" type="button" aria-label="Play Hukamnama audio">${audioState.playing ? 'Ⅱ' : '▶'}</button>
-        <div class="audio-timeline">
-          <input id="audioSeek" class="audio-seek" type="range" min="0" max="${audioState.duration || 1}" step="0.1" value="${Math.min(audioState.current, audioState.duration || 1)}" aria-label="Hukamnama audio position" />
-          <div class="audio-time" id="audioTime">${formatAudioTime(audioState.current)} / ${audioState.duration ? formatAudioTime(audioState.duration) : '—:—'}</div>
-        </div>
-      </div>
-      <div class="audio-error" id="audioError" ${audioState.error ? '' : 'hidden'}>
-        ${esc(audioState.error || '')} <a href="${HUKAM_AUDIO_PAGE}" target="_blank" rel="noreferrer">Open SGPC’s official Mukhwak page</a>.
-      </div>
+  return `<div class="reader-audio" aria-label="Hukamnama audio">
+    <button class="reader-audio-play" id="audioPlay" type="button" ${audioState.available ? '' : 'disabled'} aria-label="Play Hukamnama audio">${audioState.playing ? 'Ⅱ' : '▶'}</button>
+    <button class="reader-audio-back" id="audioBack" type="button" ${audioState.available ? '' : 'disabled'} aria-label="Go back 10 seconds">↶10</button>
+    <div class="reader-audio-track">
+      <input id="audioSeek" type="range" min="0" max="${audioState.duration || 1}" step="0.1" value="${Math.min(audioState.current, audioState.duration || 1)}" ${audioState.available ? '' : 'disabled'} aria-label="Audio position" />
+      <div class="reader-audio-meta"><span id="audioStatus">${audioState.available ? 'Official SGPC Mukhwak · secure playback' : 'Today’s audio is preparing'}</span><span id="audioTime">${formatAudioTime(audioState.current)} / ${audioState.duration ? formatAudioTime(audioState.duration) : '—:—'}</span></div>
     </div>
-  </section>`;
+  </div>`;
 }
 
+function simranToggle() {
+  const on = !!store.simranEnabled;
+  return `<button class="simran-toggle ${on ? 'active' : ''}" data-simran-toggle type="button" aria-pressed="${on ? 'true' : 'false'}"><span class="simran-dot"></span><span>Simran ${on ? 'on' : 'off'}</span></button>`;
+}
 
 const store = loadStore();
 
@@ -147,6 +250,8 @@ async function init() {
   try {
     state.hukam = await fetchHukam();
     state.lesson = await fetchLesson(state.hukam.amritsar_date);
+    await prepareAudio(state.hukam.amritsar_date);
+    if (store.simranEnabled) ensureSimranAudio();
   } catch (err) {
     state.error = err instanceof Error ? err.message : String(err);
   } finally {
@@ -156,10 +261,9 @@ async function init() {
 }
 
 function topbar() {
-  const date = state.hukam?.amritsar_date || todayISO();
   return `<header class="topbar">
     <div class="brand"><span class="brand-mark">ੴ</span><span class="brand-title">Hukamnama</span></div>
-    <div class="date-chip">${esc(formatDate(date))}</div>
+    ${simranToggle()}
   </header>`;
 }
 
@@ -231,12 +335,83 @@ function lessonView() {
 
 function todayView() {
   const h = state.hukam;
-  return `${topbar()}<main>
-    <section class="hero"><div class="hero-kicker">Hukamnama · Sri Harmandir Sahib</div><h1>${esc(h.raag || 'Today’s Hukamnama')}</h1><p class="hero-meta">${esc(h.author || 'Sri Guru Granth Sahib Ji')}<br>${esc(h.citation)}${h.ang_end && h.ang_end!==h.ang?`–${esc(h.ang_end)}`:''}</p></section>
-    ${audioView()}
-    ${scriptureView()}
-    ${lessonView()}
+  const s = state.lesson?.study;
+  return `${topbar()}<main class="today-main">
+    <section class="today-hero">
+      <div class="today-date">${esc(formatDate(h.amritsar_date))}</div>
+      <div class="hero-kicker">Hukamnama · Sri Harmandir Sahib</div>
+      <h1>${esc(h.raag || 'Today’s Hukamnama')}</h1>
+      <p class="today-author">${esc(h.author || 'Sri Guru Granth Sahib Ji')}</p>
+      <p class="today-citation">${esc(h.citation)}${h.ang_end && h.ang_end!==h.ang ? `–${esc(h.ang_end)}` : ''}</p>
+    </section>
+    ${s ? `<section class="today-thread">
+      <div class="focus-label">Today’s central thread</div>
+      <h2>${esc(s.title || 'Today’s teaching')}</h2>
+      <p>${esc(s.central_teaching || '')}</p>
+    </section>` : `<section class="today-thread muted"><div class="focus-label">Study layer</div><p>Today’s deeper lesson is still preparing. The verified Hukamnama is available to read now.</p></section>`}
+    <button class="open-reader" id="openStudy" type="button">
+      <span><strong>Open Hukamnama</strong><small>Read · listen · understand line by line</small></span><span class="open-reader-arrow">→</span>
+    </button>
+    <div class="today-quiet-note">${audioState.available ? 'Audio ready' : 'Audio preparing'} · Gurmukhi always remains the primary text</div>
   </main>${nav()}`;
+}
+
+function studyLineCards() {
+  const h = state.hukam;
+  const s = state.lesson?.study;
+  const verseLines = (h.lines || []).filter(line => !line.is_heading);
+  const studies = Array.isArray(s?.line_by_line) ? s.line_by_line : [];
+  return verseLines.map((line, i) => {
+    const x = studies.find(item => Number(item.source_line) === i + 1) || studies[i] || {};
+    const words = Array.isArray(x.words) ? x.words : [];
+    return `<article class="reader-passage ${line.is_rahao ? 'reader-rahao' : ''}">
+      <div class="reader-passage-label">${line.is_rahao ? 'Rahao · central teaching' : `Passage ${String(i+1).padStart(2,'0')}`}</div>
+      <p class="reader-gurmukhi" lang="pa">${esc(line.gurmukhi)}</p>
+      ${line.translit ? `<p class="reader-translit">${esc(line.translit)}</p>` : ''}
+      <div class="reader-english">
+        <div class="reader-label">Close English</div>
+        <p>${esc(x.close_translation || line.en || '')}</p>
+      </div>
+      ${words.length ? `<div class="reader-words"><div class="reader-label">Words & sense</div>${words.map(w => `<div class="reader-word"><div><span lang="pa">${esc(w.term || '')}</span><small>${esc(w.transliteration || '')}</small></div><p>${esc(w.meaning || '')}</p></div>`).join('')}</div>` : ''}
+      ${x.vichaar ? `<div class="reader-vichaar"><div class="reader-label">Vichaar</div><p>${esc(x.vichaar)}</p></div>` : ''}
+      ${line.en ? `<details class="reference-details"><summary>Reference English translation</summary><p>${esc(line.en)}</p></details>` : ''}
+    </article>`;
+  }).join('');
+}
+
+function studyView() {
+  const h = state.hukam;
+  const s = state.lesson?.study;
+  const connections = Array.isArray(s?.gurmat_connections) ? s.gurmat_connections : [];
+  return `<div class="reader-shell">
+    <header class="reader-topbar">
+      <button id="backToday" class="reader-back" type="button">← <span>Today</span></button>
+      <div class="reader-top-title"><strong>${esc(h.raag || 'Hukamnama')}</strong><small>${esc(h.citation)}</small></div>
+      ${simranToggle()}
+    </header>
+    <main class="reader-main">
+      ${audioView()}
+      <section class="reader-intro">
+        <div class="reader-date">${esc(formatDate(h.amritsar_date))}</div>
+        <h1>Read the Hukamnama</h1>
+        <p>Gurmukhi first. Romanisation is a reading aid. English and vichaar are commentary layers beneath the text.</p>
+      </section>
+      ${s ? `<section class="reader-guide">
+        <div><span>Structure</span><p>${esc(s.context || '')}</p></div>
+        ${s.rahao_focus ? `<div class="reader-guide-rahao"><span>Rahao</span><p>${esc(s.rahao_focus)}</p></div>` : ''}
+      </section>` : `<div class="reader-fallback">The deeper commentary is still preparing. You can still read the verified Gurmukhi, Romanisation and source English below.</div>`}
+      <section class="reader-scripture">${studyLineCards()}</section>
+      ${s ? `<section class="reader-deeper">
+        <div class="reader-section-heading"><span>Go deeper</span><h2>What the shabad is doing</h2></div>
+        ${connections.map(x => `<div class="reader-connection"><strong>${esc(x.concept || '')}</strong><p>${esc(x.explanation || '')}</p></div>`).join('')}
+        ${s.listener_transformation ? `<div class="reader-long"><h3>What Guru Sahib is trying to change in the listener</h3><p>${esc(s.listener_transformation)}</p></div>` : ''}
+        ${s.deeper_vichaar ? `<div class="reader-long"><h3>Integrated vichaar</h3><p>${esc(s.deeper_vichaar)}</p></div>` : ''}
+        ${s.reflection ? `<div class="reader-reflection"><span>Carry this today</span><p>${esc(s.reflection)}</p></div>` : ''}
+        <button class="primary-button" id="markStudied" ${store.studied[h.amritsar_date] ? 'disabled' : ''}>${store.studied[h.amritsar_date] ? 'Studied today ✓' : 'Mark today as studied'}</button>
+      </section>` : ''}
+      <p class="reader-source">Source Hukamnama: Sri Harmandir Sahib · ${esc(h.citation)}. Commentary is visually separate from Gurbani.</p>
+    </main>
+  </div>`;
 }
 
 function dueCards() {
@@ -274,6 +449,7 @@ function render() {
   const app = document.getElementById('app');
   if (state.loading) app.innerHTML = loadingView();
   else if (state.error && !state.hukam) app.innerHTML = errorView();
+  else if (state.view === 'study') app.innerHTML = studyView();
   else if (state.view === 'review') app.innerHTML = reviewView();
   else if (state.view === 'journey') app.innerHTML = journeyView();
   else app.innerHTML = todayView();
@@ -282,28 +458,43 @@ function render() {
 
 function bindEvents() {
   document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
+    if (hukamAudio && !hukamAudio.paused) hukamAudio.pause();
     state.view = btn.dataset.view;
     state.reviewReveal = false;
     window.scrollTo({top:0, behavior:'smooth'});
     render();
   }));
+  document.getElementById('openStudy')?.addEventListener('click', () => {
+    state.view = 'study';
+    window.scrollTo({top:0});
+    render();
+  });
+  document.getElementById('backToday')?.addEventListener('click', () => {
+    if (hukamAudio && !hukamAudio.paused) hukamAudio.pause();
+    state.view = 'today';
+    window.scrollTo({top:0});
+    render();
+  });
+  document.querySelectorAll('[data-simran-toggle]').forEach(btn => btn.addEventListener('click', () => setSimran(!store.simranEnabled)));
   document.getElementById('retry')?.addEventListener('click', () => { state.loading=true; state.error=null; init(); });
   document.getElementById('audioPlay')?.addEventListener('click', async () => {
     const audio = ensureHukamAudio();
+    if (!audio) return;
     try {
       if (audio.paused) await audio.play();
       else audio.pause();
     } catch {
-      audioState.error = 'Your browser blocked or could not reach the official SGPC audio.';
+      audioState.error = 'Audio could not start on this device.';
       updateAudioUi();
     }
   });
   document.getElementById('audioBack')?.addEventListener('click', () => {
     const audio = ensureHukamAudio();
-    audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
+    if (audio) audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
   });
   document.getElementById('audioSeek')?.addEventListener('input', e => {
     const audio = ensureHukamAudio();
+    if (!audio) return;
     const next = Number(e.target.value);
     if (Number.isFinite(next)) audio.currentTime = next;
   });
@@ -311,6 +502,7 @@ function bindEvents() {
     ensureHukamAudio();
     updateAudioUi();
   }
+  updateSimranUi();
   document.getElementById('reveal')?.addEventListener('click', () => { state.reviewReveal=true; render(); });
   document.getElementById('markStudied')?.addEventListener('click', markStudied);
   document.querySelectorAll('[data-rating]').forEach(btn => btn.addEventListener('click', () => rateCard(btn.dataset.rating)));
