@@ -1,7 +1,7 @@
 const HUKAM_API = 'https://api.gurbanisoul.com/v1/hukamnama/today';
-const HUKAM_AUDIO_URL = 'https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3';
+const HUKAM_AUDIO_URL = 'https://github.com/ReubenSidhu123/hukamnama-study/releases/download/daily-audio/hukamnama.mp3';
 const HUKAM_AUDIO_PAGE = 'https://hs.sgpc.net/';
-const SIMRAN_URL = 'https://static1.squarespace.com/static/5994052af7e0ab9adf3371ae/t/5a9d16eb9140b7602dcd1b36/1520244554554/Gursevak%2BJatha%2B-%2B%2BVaheguru%2BSimran.mp3';
+const SIMRAN_URL = 'https://github.com/ReubenSidhu123/hukamnama-study/releases/download/daily-audio/simran.mp3';
 const SIMRAN_INFO_URL = 'https://www.boss-uk.org/langar';
 const STORE_KEY = 'hukamnama-study-v1';
 
@@ -454,9 +454,7 @@ function bindEvents() {
     render();
   }));
   document.getElementById('openStudy')?.addEventListener('click', () => {
-    state.view = 'study';
-    window.scrollTo({top:0});
-    render();
+    window.location.href = './study.html?v=20261209e';
   });
   document.getElementById('backToday')?.addEventListener('click', () => {
     if (hukamAudio && !hukamAudio.paused) hukamAudio.pause();
@@ -527,5 +525,4 @@ function rateCard(rating) {
   render();
 }
 
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 init();
