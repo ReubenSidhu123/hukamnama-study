@@ -7,7 +7,7 @@ on:
     paths:
       - '.github/workflows/daily-audio-release.yml'
   schedule:
-    - cron: '*/20 0-5 * * *'
+    - cron: '*/20 0-6 * * *'
 
 permissions:
   contents: write
@@ -20,31 +20,46 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify SGPC date and download official Mukhwak
+      - name: Fetch today's SikhNet Hukam audio links
         id: fetch
         shell: bash
         run: |
           set -euo pipefail
           DATE="$(TZ=Asia/Kolkata date +%F)"
-          DISPLAY="$(TZ=Asia/Kolkata date +%d-%m-%Y)"
-          curl -fsSL --retry 3 --connect-timeout 20 'https://hs.sgpc.net/' -o /tmp/sgpc.html
-          if ! grep -q "$DISPLAY" /tmp/sgpc.html; then
+          DISPLAY="$(TZ=Asia/Kolkata date '+%-d %B %Y')"
+
+          curl -fsSL --retry 3 -A 'Mozilla/5.0' 'https://www.sikhnet.com/hukam' -o /tmp/hukam.html
+
+          if ! grep -qi "$DISPLAY" /tmp/hukam.html; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "SGPC page is not yet showing $DISPLAY."
+            echo "SikhNet is not yet showing $DISPLAY."
             exit 0
           fi
-          curl -fL --retry 3 --connect-timeout 20             -A 'Mozilla/5.0'             'https://hs.sgpc.net/uploadhukamnama/hukamnama.mp3'             -o /tmp/hukamnama.mp3
+
+          mapfile -t AUDIO_URLS < <(grep -Eo 'https://sikhnet.com/gurbani/audio/play/[^" ]+\.mp3' /tmp/hukam.html | head -3)
+          if [ "${#AUDIO_URLS[@]}" -lt 1 ]; then
+            echo "No Hukamnama audio URL found." >&2
+            exit 1
+          fi
+
+          echo "Gurmukhi source: ${AUDIO_URLS[0]}"
+          curl -fL --retry 3 -A 'Mozilla/5.0' "${AUDIO_URLS[0]}" -o /tmp/hukamnama.mp3
           SIZE="$(stat -c%s /tmp/hukamnama.mp3)"
           TYPE="$(file -b --mime-type /tmp/hukamnama.mp3)"
-          echo "Downloaded $SIZE bytes as $TYPE"
+          echo "Gurmukhi audio: $SIZE bytes · $TYPE"
           test "$SIZE" -gt 50000
-          test "$TYPE" = "audio/mpeg"
+          case "$TYPE" in audio/mpeg|audio/mp3|application/octet-stream) ;; *) exit 1 ;; esac
+
+          if [ "${#AUDIO_URLS[@]}" -ge 2 ]; then
+            curl -fL --retry 2 -A 'Mozilla/5.0' "${AUDIO_URLS[1]}" -o /tmp/english.mp3 || true
+          fi
+
+          curl -fL --retry 2 --connect-timeout 20             'https://static1.squarespace.com/static/5994052af7e0ab9adf3371ae/t/5a9d16eb9140b7602dcd1b36/1520244554554/Gursevak%2BJatha%2B-%2B%2BVaheguru%2BSimran.mp3'             -o /tmp/simran.mp3 || true
+
           printf '%s\n' "$DATE" > /tmp/audio-date.txt
-          curl -fL --retry 2 --connect-timeout 20 \
-            'https://static1.squarespace.com/static/5994052af7e0ab9adf3371ae/t/5a9d16eb9140b7602dcd1b36/1520244554554/Gursevak%2BJatha%2B-%2B%2BVaheguru%2BSimran.mp3' \
-            -o /tmp/simran.mp3 || true
           echo "ready=true" >> "$GITHUB_OUTPUT"
-      - name: Publish fixed release assets
+
+      - name: Publish stable GitHub release assets
         if: steps.fetch.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,6 +68,11 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view daily-audio --repo "$GH_REPO" >/dev/null 2>&1; then
-            gh release create daily-audio --repo "$GH_REPO"               --title "Daily Hukamnama audio"               --notes "Daily mirror of the official Sri Harmandir Sahib Mukhwak audio from SGPC, refreshed automatically."
+            gh release create daily-audio --repo "$GH_REPO"               --title "Daily Hukamnama audio"               --notes "Daily mirrored Hukamnama audio for the private family study app. Source page: SikhNet Daily Hukamnama."
           fi
-          gh release upload daily-audio /tmp/hukamnama.mp3 /tmp/audio-date.txt             --repo "$GH_REPO" --clobber
+
+          ASSETS=(/tmp/hukamnama.mp3 /tmp/audio-date.txt)
+          [ -s /tmp/english.mp3 ] && ASSETS+=(/tmp/english.mp3)
+          [ -s /tmp/simran.mp3 ] && ASSETS+=(/tmp/simran.mp3)
+
+          gh release upload daily-audio "${ASSETS[@]}" --repo "$GH_REPO" --clobber
