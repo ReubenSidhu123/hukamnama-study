@@ -1,3 +1,16 @@
+async function purgeLegacyAppCache(){
+  try{
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.unregister()));
+    }
+    if('caches' in window){
+      const keys=await caches.keys();
+      await Promise.all(keys.map(k=>caches.delete(k)));
+    }
+  }catch{}
+}
+
 const HUKAM_API = 'https://api.gurbanisoul.com/v1/hukamnama/today';
 const HUKAM_AUDIO = 'https://github.com/ReubenSidhu123/hukamnama-study/releases/download/daily-audio/hukamnama.mp3';
 const SIMRAN_AUDIO = 'https://github.com/ReubenSidhu123/hukamnama-study/releases/download/daily-audio/simran.mp3';
@@ -244,4 +257,5 @@ async function init(){
     },{once:true});
   }
 }
+purgeLegacyAppCache();
 init();
