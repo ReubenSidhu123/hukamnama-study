@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           DATE="$(TZ=Asia/Kolkata date +%F)"
-          DISPLAY="$(TZ=Asia/Kolkata date '+%-d %B %Y')"
+          DISPLAY="$(TZ=Asia/Kolkata date '+%B %-d, %Y')"
 
           curl -fsSL --retry 3 -A 'Mozilla/5.0' 'https://www.sikhnet.com/hukam' -o /tmp/hukam.html
 
