@@ -88,7 +88,15 @@ def expected_shape() -> dict:
         "context": "structure, voice, movement of the shabad; no invented history",
         "rahao_focus": "why the Rahao line matters here, or empty string if none",
         "line_by_line": [
-            {"reference": "e.g. Lines 2–3", "close_translation": "precise natural rendering", "vichaar": "deep explanation"}
+            {
+                "source_line": "1-based verse number among non-heading Gurbani lines",
+                "reference": "short descriptive label",
+                "close_translation": "precise natural rendering",
+                "vichaar": "deep explanation",
+                "words": [
+                    {"term": "exact Gurmukhi word from this line", "transliteration": "Roman reading", "meaning": "meaning and nuance in this line"}
+                ]
+            }
         ],
         "key_words": [
             {"term": "Gurmukhi term copied exactly from source", "transliteration": "Roman reading", "meaning_in_context": "meaning here", "nuance": "semantic/spiritual nuance"}
@@ -165,8 +173,12 @@ def call_openai(prompt: str) -> dict:
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "hukamnama-study/1.0"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=180) as r:
-        raw = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            raw = json.load(r)
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace")
+        raise RuntimeError(f"OpenAI HTTP {exc.code}: {body[:1200]}") from exc
     text = response_text(raw)
     try:
         return json.loads(text)
@@ -254,7 +266,10 @@ def main() -> int:
     path = DATA / f"{day['amritsar_date']}.json"
     if path.exists() and not os.environ.get("FORCE_REGENERATE"):
         existing = json.loads(path.read_text(encoding="utf-8"))
-        if existing.get("source", {}).get("range_sha256") == day.get("range_sha256"):
+        if existing.get("generation", {}).get("locked"):
+            print(f"Curated lesson is locked: {path.name}")
+            return 0
+        if existing.get("source", {}).get("range_sha256") == day.get("range_sha256") and existing.get("study"):
             print(f"Already current: {path.name}")
             return 0
     context = optional_context(day)
