@@ -32,7 +32,7 @@ jobs:
             echo "SGPC page is not yet showing $DISPLAY; leaving current cache untouched."
             exit 0
           fi
-          curl -fL --retry 3 --connect-timeout 20             'http://old.sgpc.net/hukumnama/jpeg%20hukamnama/hukamnama.mp3'             -o /tmp/hukamnama.mp3
+          curl -fL --retry 3 --connect-timeout 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36' -e 'https://hs.sgpc.net/' 'http://old.sgpc.net/hukumnama/jpeg%20hukamnama/hukamnama.mp3' -o /tmp/hukamnama.mp3
           SIZE="$(stat -c%s /tmp/hukamnama.mp3)"
           if [ "$SIZE" -lt 50000 ]; then
             echo "Downloaded audio is unexpectedly small ($SIZE bytes)." >&2
