@@ -1,0 +1,58 @@
+name: Cache SGPC Hukamnama audio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cache-sgpc-audio.yml'
+  schedule:
+    - cron: '*/20 0-4 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cache-sgpc-audio
+  cancel-in-progress: true
+
+jobs:
+  cache-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SGPC date and download official Mukhwak audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="$(TZ=Asia/Kolkata date +%F)"
+          DISPLAY="$(TZ=Asia/Kolkata date +%d-%m-%Y)"
+          curl -fsSL --retry 3 --connect-timeout 20 'https://hs.sgpc.net/' -o /tmp/sgpc.html
+          if ! grep -q "$DISPLAY" /tmp/sgpc.html; then
+            echo "SGPC page is not yet showing $DISPLAY; leaving current cache untouched."
+            exit 0
+          fi
+          curl -fL --retry 3 --connect-timeout 20             'http://old.sgpc.net/hukumnama/jpeg%20hukamnama/hukamnama.mp3'             -o /tmp/hukamnama.mp3
+          SIZE="$(stat -c%s /tmp/hukamnama.mp3)"
+          if [ "$SIZE" -lt 50000 ]; then
+            echo "Downloaded audio is unexpectedly small ($SIZE bytes)." >&2
+            exit 1
+          fi
+          printf '{"date":"%s","source":"SGPC Mukhwak Audio","source_page":"https://hs.sgpc.net/","bytes":%s}\n' "$DATE" "$SIZE" > /tmp/audio.json
+      - name: Publish one-file HTTPS audio cache branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f /tmp/hukamnama.mp3 ]; then
+            echo "Nothing new to publish."
+            exit 0
+          fi
+          git config user.name "hukamnama-study-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan audio-cache-next
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/hukamnama.mp3 hukamnama.mp3
+          cp /tmp/audio.json audio.json
+          git add hukamnama.mp3 audio.json
+          git commit -m "audio: cache today's official SGPC Mukhwak"
+          git push --force origin HEAD:audio-cache
